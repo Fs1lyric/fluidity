@@ -185,6 +185,8 @@ DOCK = [dict(title=t, glyph=g, running=r, focused=f) for t, g, r, f in [("Calend
         ("Obsidian", "\U000f0b8b", False, False), ("Spotify", "\uf1bc", True, False), ("Vesktop", "\U000f066f", False, False), ("Burrow", "\uf07b", False, False), ("Code", "\U000f0a1e", False, False)]]
 scenario("dock", "DockView", dict(items=DOCK, sel=-1), place="fill")
 scenario("dock-keys", "DockView", dict(items=DOCK, sel=3, active=True), place="fill")
+DOCK_MIN = DOCK + [dict(title="Notes", glyph="\uf15c", minimized=True, first=True), dict(title="Terminal", glyph="\uf120", minimized=True)]
+scenario("dock-minimized", "DockView", dict(items=DOCK_MIN, sel=-1), place="fill")
 
 PLACES = {"island": "anchors.horizontalCenter: parent.horizontalCenter; y: 14", "fill": "anchors.fill: parent"}
 MAIN = """import QtQuick
