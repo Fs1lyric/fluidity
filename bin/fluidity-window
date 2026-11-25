@@ -3,6 +3,7 @@
 #   close-all | tiled-fullscreen | pop | transparency | layout | width save|restore
 #   scale up|down | toggle <flag>   (flags: window-no-gaps, single-window-aspect-ratio)
 #   gaps | aspect                    those two toggles by short name
+#   minimize | restore <address>     the yellow traffic light; the dock restores minimized windows
 
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/fluidity
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
@@ -11,6 +12,15 @@ active() { hyprctl activewindow -j; }
 note() { notify-send -u low -a Hyprland "$1"; }
 
 case ${1:-} in
+  minimize)
+    win="address:$(active | jq -r .address)"
+    dsp "hl.dsp.window.move({ workspace = \"special:minimized\", window = \"$win\", follow = false })" ;;
+  restore)
+    [[ -n ${2:-} ]] || exit 1
+    win="address:$2"
+    ws=$(hyprctl activeworkspace -j | jq -r .name)
+    dsp "hl.dsp.window.move({ workspace = \"$ws\", window = \"$win\", follow = true })"
+    dsp "hl.dsp.focus({ window = \"$win\" })" ;;
   close-all)
     for addr in $(hyprctl clients -j | jq -r '.[].address'); do
       dsp "hl.dsp.window.close({ window = \"address:$addr\" })"
