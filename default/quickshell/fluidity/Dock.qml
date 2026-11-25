@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// The Fluid dock's data: pinned apps (~/.config/fluidity/dock, "class command" per line) then running ones.
+// The Fluid dock's data: pinned apps (~/.config/fluidity/dock, "class command" per line), running ones, then
+// minimized windows (the yellow traffic light parks them on special:minimized; clicking one brings it back).
 // Keys come through the island's "dockkeys" view, which holds the keyboard while the dock is lit.
 Singleton {
     id: dock
@@ -23,8 +24,11 @@ Singleton {
         const id = String(cls).toLowerCase(), short = id.replace(/^.*\./, "");
         return DesktopEntries.byId(cls) ?? DesktopEntries.byId(short) ?? DesktopEntries.applications.values.find(e => (e.id || "").toLowerCase().replace(/\.desktop$/, "") === short || String(e.startupClass || "").toLowerCase() === id) ?? null;
     }
+    function isMin(t) { return (t.lastIpcObject?.workspace?.name || "") === "special:minimized" }
+    function addr(t) { const a = String(t.lastIpcObject?.address || t.address || ""); return a.startsWith("0x") ? a : "0x" + a }
     readonly property var items: {
-        const wins = Hyprland.toplevels.values, active = Hyprland.activeToplevel?.lastIpcObject?.class || "";
+        const all = Hyprland.toplevels.values, active = Hyprland.activeToplevel?.lastIpcObject?.class || "";
+        const wins = all.filter(t => !isMin(t));
         const classes = wins.map(t => t.lastIpcObject?.class || "").filter(Boolean);
         const out = pinned.map(p => ({ cls: p[0], cmd: p[1] }));
         for (const c of classes) if (!out.some(o => o.cls.toLowerCase() === c.toLowerCase())) out.push({ cls: c, cmd: "" });
@@ -32,11 +36,16 @@ Singleton {
             const e = entryFor(o.cls), running = classes.some(c => c.toLowerCase() === o.cls.toLowerCase());
             return { cls: o.cls, cmd: o.cmd || (e ? "gtk-launch " + e.id.replace(/\.desktop$/, "") : ""), title: e ? e.name : o.cls.replace(/^.*\./, ""),
                      image: e && e.icon ? Quickshell.iconPath(e.icon, true) : "", glyph: Island.glyphFor(o.cls), running: running, focused: running && active.toLowerCase() === o.cls.toLowerCase() };
-        });
+        }).concat(all.filter(isMin).map((t, n) => {
+            const cls = t.lastIpcObject?.class || "", e = entryFor(cls);
+            return { cls: cls, address: addr(t), minimized: true, first: n === 0, title: t.lastIpcObject?.title || cls,
+                     image: e && e.icon ? Quickshell.iconPath(e.icon, true) : "", glyph: Island.glyphFor(cls), running: false, focused: false };
+        }));
     }
     function launch(i) {
         const it = items[i];
         if (!it) return;
+        if (it.minimized) { Island.sh("fluidity-window restore " + Island.q(it.address)); return; }
         Island.sh("fluidity-launch focus " + Island.q(it.cls) + " " + (it.cmd || Island.q(it.cls)));
     }
     function key(event) {

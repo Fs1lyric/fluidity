@@ -6,7 +6,7 @@ Item {
     id: dk
     property var pal: ({ accent: "#d7e59b", cyan: "#c2e6d6", fg: "#e3e4da", dim: "#878880" })
     property bool animate: true
-    property var items: []       // [{title, image, glyph, running, focused}]
+    property var items: []       // [{title, image, glyph, running, focused, minimized, first}]
     property int sel: -1
     property bool active: false  // has the keyboard
     readonly property alias pill: glass
@@ -23,9 +23,12 @@ Item {
                 model: dk.items
                 Item {
                     readonly property bool lit: index === dk.sel
-                    width: 48; height: 56
+                    width: modelData.first ? 61 : 48; height: 56
+                    opacity: modelData.minimized && !lit ? 0.55 : 1
+                    // a hairline between the apps and the minimized windows, like the macOS dock
+                    Rectangle { visible: !!modelData.first; x: 1; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 36; color: Qt.rgba(1, 1, 1, 0.18) }
                     Rectangle {
-                        width: 46; height: 46; radius: 16; anchors.horizontalCenter: parent.horizontalCenter; y: parent.lit ? -6 : 0
+                        width: 46; height: 46; radius: 16; anchors.right: parent.right; anchors.rightMargin: 1; y: parent.lit ? -6 : 0
                         Behavior on y { enabled: dk.animate; SpringAnimation { spring: 5; damping: 0.35 } }
                         color: parent.lit ? "transparent" : Qt.rgba(1, 1, 1, 0.06)
                         Grad { anchors.fill: parent; radius: 16; pal: dk.pal; visible: parent.parent.lit }
