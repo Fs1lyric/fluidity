@@ -14,6 +14,18 @@ names() { local d; for d in "$themes"/*/; do [[ -d $d ]] && basename "$d"; done 
 current() { [[ -L $link ]] && basename "$(readlink "$link")"; }
 mode_of() { cat "$themes/$1/mode" 2>/dev/null || echo keyboard; }
 
+# Is a theme's background dark? Measured from the background hex, because the
+# `mode` key in colors.toml claims "dark" even for e-ink and manga-light.
+# Set FLUIDITY_ALLOW_LIGHT=1 to stop `next` skipping the light ones.
+is_dark() {
+  local bg
+  bg=$(grep -m1 '^background' "$themes/$1/colors.toml" 2>/dev/null | cut -d'"' -f2)
+  [[ $bg =~ ^#[0-9a-fA-F]{6}$ ]] || return 0
+  local r=$((16#${bg:1:2})) g=$((16#${bg:3:2})) b=$((16#${bg:5:2}))
+  # Rec. 709 luma, scaled by 1000 to stay in integer arithmetic.
+  (( (2126 * r + 7152 * g + 722 * b) / 10000 < 110 ))
+}
+
 json() {
   local cur n d title first=1 wall
   cur=$(current)
@@ -112,6 +124,13 @@ case ${1:-} in
     mapfile -t all < <(names)
     cur=$(current); i=0
     for j in "${!all[@]}"; do [[ ${all[j]} == "$cur" ]] && i=$(((j + 1) % ${#all[@]})); done
+    # Walk past the light-background themes instead of landing on one.
+    if [[ ${FLUIDITY_ALLOW_LIGHT:-} != 1 ]]; then
+      for _ in "${!all[@]}"; do
+        is_dark "${all[i]}" && break
+        i=$(((i + 1) % ${#all[@]}))
+      done
+    fi
     set_theme "${all[i]}" ;;
   *) sed -n '4p' "$0" | sed 's/^# //' >&2; exit 1 ;;
 esac
