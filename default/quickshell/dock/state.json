@@ -2,17 +2,17 @@
   "pins": [
     "org.gnome.Nautilus",
     "zen",
+    "codium",
     "calendio",
     "md.obsidian.Obsidian",
-    "lyric.nvim",
-    "DaVinciResolve",
     "vesktop",
-    "spotify"
+    "spotify",
+    "com.mitchellh.ghostty"
   ],
   "autohide": true,
   "magnify": true,
-  "size": 96,
-  "magnifySize": 128,
+  "size": 72,
+  "magnifySize": 100,
   "indicators": true,
   "position": "left"
 }

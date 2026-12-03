@@ -1,41 +1,28 @@
 import QtQuick
 
 // Shared by the live dock and the offscreen visual check.
-// Dark Liquid Glass (Tahoe / Golden Gate dark appearance): smoked tint over the blur, a faint
-// rim all round, a brighter specular rim along the top edge, and a soft sheen under it.
+//
+// Classic macOS dark dock frost (Sonoma/Sequoia), NOT Tahoe Liquid Glass.
+// The difference that matters: this is a SUBSTANTIAL frosted slab. You see
+// soft shapes through it, not the wallpaper. Earlier passes kept it thin and
+// see-through, which reads as a translucent panel instead of frosted glass.
+//   - dark, fairly opaque fill (the frost itself)
+//   - one hairline light border, no big specular rim
+//   - a whisper of top-down shading, nothing that looks wet or refractive
 Rectangle {
     id: shelf
-    radius: 21
+    radius: 19
     gradient: Gradient {
-        GradientStop { position: 0; color: Qt.rgba(0.07, 0.07, 0.08, 0.50) }
-        GradientStop { position: 1; color: Qt.rgba(0.03, 0.03, 0.04, 0.62) }
+        GradientStop { position: 0.0; color: Qt.rgba(0.17, 0.17, 0.19, 0.78) }
+        GradientStop { position: 1.0; color: Qt.rgba(0.11, 0.11, 0.13, 0.82) }
     }
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.09)
+    border.color: Qt.rgba(1, 1, 1, 0.13)
 
-    // Specular rim: the same rounded outline, brighter, clipped to the top part.
-    Item {
-        width: parent.width
-        height: shelf.radius
-        clip: true
-        Rectangle {
-            width: shelf.width
-            height: shelf.height
-            radius: shelf.radius
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.28)
-        }
-    }
-
-    // Sheen across the top, like light catching the glass.
+    // Hairline highlight on the very top edge only — the lit edge of the slab.
     Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
-        height: parent.height * 0.45
-        radius: parent.radius - 1
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.07) }
-            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
-        }
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.16)
     }
 }
