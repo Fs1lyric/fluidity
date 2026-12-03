@@ -9,13 +9,16 @@ import QtQuick
 // Over a light desktop it gives a milky slab; over a dark one, lifted grey.
 // Both are correct, and both are what macOS does.
 //
-// It glared earlier not because of this film but because Hyprland's blur
-// vibrancy was cranked to 0.5, which brightened the backdrop before the film
-// ever drew. Brightness is controlled there, not here.
+// Three separate knobs, and it is easy to turn the wrong one:
+//   film alpha here  -> how glassy vs how clear
+//   blur vibrancy    -> how bright
+//   blur size/passes -> how frosted
+// Apple's dock is a light touch on all three: you can still make out shapes
+// through it. Heavy size/passes gives frosted bathroom glass, which is wrong.
 Rectangle {
     id: shelf
     radius: 26
-    color: Qt.rgba(0.93, 0.96, 1.0, 0.21)
+    color: Qt.rgba(0.93, 0.96, 1.0, 0.15)
     border.width: 1
     border.color: Qt.rgba(1, 1, 1, 0.30)
 
