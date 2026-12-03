@@ -2,33 +2,38 @@ import QtQuick
 
 // Shared by the live dock and the offscreen visual check.
 //
-// Tahoe Liquid Glass, measured off spec refs (archy-cleanup/tahoe/refs/dock-02.png)
-// rather than guessed. Through the real dock, wallpaper 6D7757 comes out as
-// 849280: every channel is pulled UP, blue most. So the slab is a ~20% near-white,
-// slightly cool film over a heavy blur — it LIGHTENS what is behind it.
+// Tahoe Liquid Glass, matched to the relationship measured off the spec refs
+// (archy-cleanup/tahoe/refs/dock-02.png): wallpaper 6D7757 reads as 849280
+// through the real dock, i.e. out = bg*(1-a) + tint*a with a ~= 0.21 and a
+// cool near-white tint. That relationship is what to reproduce — not a colour.
+// Over a light desktop it gives a milky slab; over a dark one, lifted grey.
+// Both are correct, and both are what macOS does.
 //
-// There is no dark fill anywhere in it. Any dark gradient (earlier attempts had
-// one at the bottom) kills the effect instantly: the glass stops looking lit and
-// drops back to a translucent panel.
-//
-// Note the film alpha is well under the ~0.20 the refs imply: Hyprland blurs the
-// layer before this draws and vibrancy lifts it again, so the same alpha lands
-// much brighter here than it does on macOS. Measure, do not copy the number.
+// It glared earlier not because of this film but because Hyprland's blur
+// vibrancy was cranked to 0.5, which brightened the backdrop before the film
+// ever drew. Brightness is controlled there, not here.
 Rectangle {
     id: shelf
     radius: 26
-    color: Qt.rgba(0.93, 0.96, 1.0, 0.11)
+    color: Qt.rgba(0.93, 0.96, 1.0, 0.21)
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.26)
+    border.color: Qt.rgba(1, 1, 1, 0.30)
 
-    // Light catching the very top edge. Subtle: the film does the work.
+    // Lit top edge — the brightest line in the whole dock, as in the refs.
     Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
-        height: parent.height * 0.22
+        height: 1
+        color: Qt.rgba(1, 1, 1, 0.5)
+    }
+
+    // The slab's far face: a soft darker edge along the bottom.
+    Rectangle {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
+        height: parent.height * 0.14
         radius: parent.radius - 1
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.07) }
-            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.0) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.10) }
         }
     }
 }
