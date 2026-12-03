@@ -18,7 +18,7 @@ PanelWindow {
 
     DesktopView {
         anchors.fill: parent
-        visible: Island.barShown
+        visible: Island.barShown && Widgets.desktopShown
         pal: Theme.pal
         hours: Status.hours; minutes: Status.minutes; weekday: Status.weekday; date: Status.date
         media: {

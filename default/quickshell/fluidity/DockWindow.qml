@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import "views"
 
-// The Fluid dock at the bottom of each screen (Fluid theme, `fluidity-widgets flip dock`). Always mapped,
+// The dock at the bottom of each screen (`fluidity-widgets flip dock`). Always mapped,
 // empty and click-through when off (see BarWindow).
 PanelWindow {
     id: w

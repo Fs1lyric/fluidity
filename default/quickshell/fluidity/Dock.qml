@@ -4,13 +4,17 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 
-// The Fluid dock's data: pinned apps (~/.config/fluidity/dock, "class command" per line), running ones, then
+// The dock's data: pinned apps (~/.config/fluidity/dock, "class command" per line), running ones, then
 // minimized windows (the yellow traffic light parks them on special:minimized; clicking one brings it back).
 // Keys come through the island's "dockkeys" view, which holds the keyboard while the dock is lit.
 Singleton {
     id: dock
     property int sel: -1
-    readonly property bool shown: Theme.name === "fluid" && Widgets.shown.includes("dock") && Island.barShown
+    // The dock widget now runs the Tahoe dock (qs -c dock) instead — see
+    // fluidity-mode. This one never draws; the property stays so the bar
+    // button and anything else reading it keep working.
+    readonly property bool shown: false
+    readonly property bool enabled: Widgets.shown.includes("dock") && Island.barShown
     readonly property var defaults: [["calendio", "calendio"], ["zen", "zen-browser"], ["com.mitchellh.ghostty", "ghostty"], ["obsidian", "obsidian"],
                                      ["spotify", "spotify"], ["vesktop", "vesktop"], ["burrow", "burrow"], ["code-insiders", "code-insiders"]]
     property var pinned: defaults

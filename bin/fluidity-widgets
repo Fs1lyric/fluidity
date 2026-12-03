@@ -12,6 +12,9 @@ known() { [[ " $all " == *" $1 "* ]] || { echo "unknown widget: $1 (one of: $all
 current() { if [[ -f $desk ]]; then cat "$desk"; else tr ' ' '\n' <<<"$default"; fi; }
 save() { mkdir -p "$state"; grep -v '^$' >"$desk.tmp"; mv "$desk.tmp" "$desk"; }
 say() { notify-send -u low -a Fluidity "$1" >/dev/null 2>&1; }
+# The dock is a shell of its own (qs -c dock), not a desktop widget, so flipping
+# it has to start or stop that shell. fluidity-mode does the right thing per mode.
+sync() { [[ ${1:-} == dock ]] && fluidity-mode start; return 0; }
 case ${1:-toggle} in
   off) mkdir -p "$state"; touch "$flag"; fluidity-mode start ;;
   on) rm -f "$flag"; fluidity-mode start ;;
@@ -19,8 +22,8 @@ case ${1:-toggle} in
   status) [[ -e $flag ]] && echo off || echo on ;;
   list) current ;;
   all) tr ' ' '\n' <<<"$all" ;;
-  add) known "${2:-}"; { current | grep -vx -- "$2"; echo "$2"; } | save ;;
-  remove) known "${2:-}"; current | grep -vx -- "$2" | save ;;
+  add) known "${2:-}"; { current | grep -vx -- "$2"; echo "$2"; } | save; sync "$2" ;;
+  remove) known "${2:-}"; current | grep -vx -- "$2" | save; sync "$2" ;;
   flip) known "${2:-}"; if current | grep -qx -- "$2"; then exec "$0" remove "$2"; else exec "$0" add "$2"; fi ;;
   pick) exec qs -c fluidity ipc call island toggle widgets "" ;;
   *) sed -n '4,5s/^# //p' "$0" >&2; exit 1 ;;

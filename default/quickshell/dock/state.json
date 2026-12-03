@@ -12,7 +12,7 @@
   "autohide": true,
   "magnify": true,
   "size": 96,
-  "magnifySize": 114,
+  "magnifySize": 128,
   "indicators": true,
-  "position": "bottom"
+  "position": "left"
 }

@@ -16,6 +16,7 @@ running() { pgrep -f "qs -c $1( |$)" >/dev/null 2>&1; }
 start() { running "$1" || setsid -f qs -c "$1" >/dev/null 2>&1; }
 stop() { pkill -f "qs -c $1( |$)" >/dev/null 2>&1; }
 bar() { qs -c fluidity ipc call bar "$1" >/dev/null 2>&1; }
+current_widgets() { fluidity-widgets list 2>/dev/null; }
 
 start_pieces() {
   local own="" f n
@@ -32,7 +33,9 @@ start_pieces() {
   done
   case $(current) in
     mac) stop "${own:-none}"; start dock; start tahoe-bar; bar conceal ;;
-    *) stop dock; stop tahoe-bar
+    *) stop tahoe-bar
+       # The dock widget runs the Tahoe dock here too: the one good dock, both modes.
+       if current_widgets | grep -qx dock; then start dock; else stop dock; fi
        if [[ -n $own ]]; then start "$own"; bar conceal; else bar reveal; fi ;;
   esac
 }

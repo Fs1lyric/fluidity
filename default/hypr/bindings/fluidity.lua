@@ -15,8 +15,7 @@ app("U", "Flowday", "flowday", "flowday")
 app("Z", "VS Code Insiders", "code-insiders", "code-insiders")
 o.bind("SUPER + H", "btop", "fluidity-launch focus-tui btop")
 
--- Zen lives on workspace 2.
-o.window({ class = "^zen$" }, { workspace = "2" })
+-- Zen workspace placement is handled by the user browser shortcut.
 
 o.bind("SUPER + Q", "Click hints", "fluidity-hints")
 o.bind("SUPER + SEMICOLON", "Leader", "fluidity-leader")

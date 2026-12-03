@@ -12,6 +12,22 @@ Singleton {
     readonly property string confDir: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/fluidity"
     readonly property var all: ["clock", "media", "agenda", "system", "weather", "github", "notes", "dock", "timer", "usage", "battery", "visualizer", "user", "image", "text"]
     readonly property var defaults: ["clock", "media", "agenda", "system", "weather", "github", "notes"]
+    property bool desktopShown: true
+    function toggleDesktop() {
+        desktopShown = !desktopShown;
+        desktopVisibility.setText(desktopShown ? "on\n" : "off\n");
+    }
+    FileView {
+        id: desktopVisibility
+        path: wg.stateDir + "/desktop-visibility"; watchChanges: true; onFileChanged: reload()
+        onLoaded: wg.desktopShown = text().trim() !== "off"
+        onLoadFailed: wg.desktopShown = true
+    }
+    IpcHandler {
+        target: "desktop-widgets"
+        function toggle(): void { wg.toggleDesktop() }
+        function status(): string { return wg.desktopShown ? "on" : "off" }
+    }
     property var shown: defaults
     FileView {
         path: wg.stateDir + "/desktop-widgets"; watchChanges: true; onFileChanged: reload()
