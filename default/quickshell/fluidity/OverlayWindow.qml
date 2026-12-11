@@ -3,7 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 import "views"
 
-// The interactive island: full screen, takes the keyboard, the island grows from the bar's spot.
+// The interactive island: full screen, takes the keyboard, the island grows from the bar's spot
+// (the launcher instead opens in the middle of the screen).
 // A click outside closes it.
 PanelWindow {
     id: w
@@ -25,7 +26,9 @@ PanelWindow {
 
     IslandView {
         id: v
-        anchors.horizontalCenter: parent.horizontalCenter; y: 14
+        // The launcher is its own panel in the middle of the screen; the rest grow out of the bar's island.
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Island.target === "launcher" ? Math.round((parent.height - height) / 2) : 14
         focus: true
         pal: Theme.pal
         view: Island.view
