@@ -109,7 +109,7 @@ Singleton {
     // ================= data per view =================
     function load(v) {
         items = []; groups = []; preview = ({}); calc = null; title = ""; body = ""; keyHint = [];
-        if (v === "launcher") { placeholder = "open anything"; keyHint = ["↵ open", "= maths", "? web", "> run", "/ files", "+ calendio", "esc close"]; refreshLauncher(); }
+        if (v === "launcher") { menuSub = ""; placeholder = "open anything"; keyHint = ["↵ open", "= maths", "? web", "> run", "/ files", "+ calendio", "esc close"]; refreshLauncher(); }
         else if (v === "emoji") { placeholder = "search emoji"; cats = emojiCats; refreshEmoji(); }
         else if (v === "clipboard") { placeholder = "search clipboard"; clipProc.running = true; }
         else if (v === "cheatsheet") { placeholder = "search keys"; keyHint = ["type to filter", "esc close"]; bindsProc.running = true; }
@@ -151,9 +151,37 @@ Singleton {
     // apps load asynchronously: refresh an open launcher when they arrive
     readonly property int appCount: DesktopEntries.applications.values.length
     onAppCountChanged: if (target === "launcher" && overlayShown) refreshLauncher()
+    // The launcher's menu (omenu's idea, Fluidity's things): with nothing typed it lists these, then every app.
+    // A row with `sub` opens that list in place (Backspace goes back); `open` opens another view; `run` runs.
+    property string menuSub: ""
+    readonly property var menuRows: [
+        { icon: "\uf030", title: "Capture", desc: "screenshot, record, text from screen, colour", sub: "capture" },
+        { icon: "\uf205", title: "Toggle", desc: "night light, stay awake, do not disturb, gaps, mac mode", sub: "toggle" },
+        { icon: "\uf009", title: "Layouts", desc: "study, code, web, chill", sub: "layouts" },
+        { icon: "\uf2db", title: "Hardware", desc: "displays, sound, power", sub: "hardware" },
+        { icon: "\uf1fc", title: "Themes", desc: "pick a look", open: "themes" },
+        { icon: "\uf03e", title: "Wallpaper", desc: "pick a wallpaper", open: "wallpaper" },
+        { icon: "\uf1eb", title: "Wi-Fi", desc: "networks", open: "network" },
+        { icon: "\uf293", title: "Bluetooth", desc: "devices", open: "bluetooth" },
+        { icon: "\uf0ea", title: "Clipboard", desc: "history", open: "clipboard" },
+        { icon: "\uf118", title: "Emoji", desc: "pick one", open: "emoji" },
+        { icon: "\uf2d2", title: "Windows", desc: "switch to a window", open: "switcher" },
+        { icon: "\uf0f3", title: "Notifications", desc: "history", open: "notifications" },
+        { icon: "\uf11c", title: "Keybindings", desc: "every key, searchable", open: "cheatsheet" },
+        { icon: "\uf011", title: "Power", desc: "lock, sleep, log out, restart, shut down", open: "power" }]
+    function subRows(sub) {
+        const r = leaderRows[sub];
+        return r ? r.keys.map(k => ({ icon: "\uf105", title: k.label.charAt(0).toUpperCase() + k.label.slice(1), desc: r.title, run: k.run, open: k.open })) : [];
+    }
+    function appRow(e) {
+        const k = appKeys[(e.id || "").replace(/\.desktop$/, "").toLowerCase()];
+        return { entry: e, image: e.icon ? Quickshell.iconPath(e.icon, true) : "", icon: e.icon ? "" : "\uf2d0",
+                 title: e.name, desc: e.comment || e.genericName || "", keys: k ? ["❖", k] : undefined };
+    }
     function refreshLauncher() {
         const qv = query.trim();
         calc = null;
+        if (menuSub && !qv) { items = subRows(menuSub); return; }
         if (qv.startsWith("=")) {
             const expr = qv.slice(1).trim();
             let result = "";
@@ -193,11 +221,15 @@ Singleton {
             if (ws >= 0 && qv) scored.push({ e: { name: w.name, id: "webapp:" + w.name, comment: "web app", execute: () => sh("fluidity-launch webapp " + q(w.url)) }, s: ws, web: true });
         }
         scored.sort((a, b) => b.s - a.s || a.e.name.localeCompare(b.e.name));
-        items = scored.slice(0, 5).map(x => {
-            const k = appKeys[(x.e.id || "").replace(/\.desktop$/, "").toLowerCase()];
-            return { entry: x.e, image: x.e.icon ? Quickshell.iconPath(x.e.icon, true) : "", icon: x.e.icon ? "" : "",
-                     title: x.e.name, desc: x.e.comment || x.e.genericName || "", keys: k ? ["❖", k] : undefined };
-        });
+        const appRows = scored.map(x => appRow(x.e));
+        if (!qv) { items = menuRows.concat(appRows); return; }
+        // typed: the menu's rows and every action in it are found too ("record", "night light")
+        const actions = [];
+        for (const m of menuRows) { const s = score(m.title, qv); if (s >= 0) actions.push({ r: m, s: s + 5 }); }
+        for (const m of menuRows) if (m.sub) for (const r of subRows(m.sub)) { const s = score(r.title, qv); if (s >= 0) actions.push({ r: r, s: s }); }
+        const all = scored.map(x => ({ r: appRow(x.e), s: x.s })).concat(actions);
+        all.sort((a, b) => b.s - a.s || a.r.title.localeCompare(b.r.title));
+        items = all.map(x => x.r);
     }
     readonly property var webApps: [
         { name: "ChatGPT", url: "https://chatgpt.com" }, { name: "YouTube", url: "https://youtube.com" },
@@ -222,6 +254,8 @@ Singleton {
         if (qv.startsWith("+")) { sh("calendio --quick-add"); return; }
         if (calc) { if (calc.result) sh("printf %s " + q(calc.result) + " | wl-copy"); return; }
         if (query.trim().startsWith("?")) { sh("xdg-open " + q("https://duckduckgo.com/?q=" + encodeURIComponent(query.trim().slice(1).trim()))); return; }
+        if (it && it.open) { const o = it.open; later(240, () => o.startsWith("leader:") ? open("leader", o.slice(7)) : open(o, "")); return; }
+        if (it && it.run) { sh(it.run); return; }
         if (!it || !it.entry) return;
         it.entry.execute();
         const id = it.entry.id;
@@ -478,7 +512,7 @@ Singleton {
         const k = event.key, t = target, txt = event.text, n = items.length;
         const cols = t === "emoji" ? 10 : t === "control" ? 3 : 1;
         if (Apps.views.includes(t) && Apps.key(event, t)) return true;
-        if (k === Qt.Key_Escape) { if (query) { query = ""; } else { if (t === "wallpaper" && wallBefore) sh("fluidity-wallpaper set " + q(wallBefore)); close(); } return true; }
+        if (k === Qt.Key_Escape) { if (query) { query = ""; } else if (t === "launcher" && menuSub) { menuSub = ""; index = 0; refreshLauncher(); } else { if (t === "wallpaper" && wallBefore) sh("fluidity-wallpaper set " + q(wallBefore)); close(); } return true; }
         if (t === "leader") { if (txt) leaderKey(txt.toLowerCase()); return true; }
         if (Apps.views.includes(t)) return false;
         if (t === "power") {
@@ -506,6 +540,7 @@ Singleton {
         if (k === Qt.Key_Return || k === Qt.Key_Enter) {
             const it = items[index];
             if (t === "control") { control(index); return true; }
+            if (t === "launcher" && it && it.sub) { menuSub = it.sub; query = ""; index = 0; refreshLauncher(); return true; }
             const shift = !!(event.modifiers & Qt.ShiftModifier);
             close();
             later(t === "emoji" || t === "clipboard" ? 0 : 120, () => {
@@ -522,7 +557,10 @@ Singleton {
             else if (t === "notifications") { Notifs.clear(); items = []; }
             return true;
         }
-        if (k === Qt.Key_Backspace) { query = query.slice(0, -1); return true; }
+        if (k === Qt.Key_Backspace) {
+            if (t === "launcher" && !query && menuSub) { menuSub = ""; index = 0; refreshLauncher(); return true; }
+            query = query.slice(0, -1); return true;
+        }
         if (["launcher", "emoji", "clipboard", "cheatsheet"].includes(t) && txt && txt >= " " && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) { query += txt; return true; }
         return false;
     }

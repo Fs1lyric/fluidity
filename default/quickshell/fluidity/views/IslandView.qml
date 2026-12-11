@@ -47,7 +47,7 @@ Item {
 
     // width, height, corner radius per view
     readonly property var sizes: ({
-        idle: [idleW, 40, 20], launcher: [640, calc ? 420 : 372, 30], emoji: [600, 318, 30], clipboard: [960, 396, 30],
+        idle: [idleW, 40, 20], launcher: [640, (calc ? 420 : 372) + 52 * (launcherRows - 5), 30], emoji: [600, 318, 30], clipboard: [960, 396, 30],
         cheatsheet: [1240, 56 + 30 + 38 * groups.reduce((m, g) => Math.max(m, (g.binds || []).length), 1) + 22, 30], leader: [1320, 64, 32], power: [520, 120, 40], wallpaper: [1240, 250, 30],
         switcher: [Math.max(360, 48 + items.length * 226), 210, 30], notify: [520, 80, 28], osd: [420, 52, 26],
         hints: [420, 52, 24], control: [640, 240 + (song ? 26 : 0), 30], notifications: [560, 420, 30],
@@ -59,6 +59,14 @@ Item {
         widgets: [560, 62 + 46 * 8 + 12, 30], polkit: [620, app.error ? 190 : 170, 30], dockkeys: [0, 0, 0], idlescreen: [screenW - 28, screenH - 28, 60]
     })
     readonly property var size: sizes[view] || sizes.idle
+    // the launcher shows this many rows and scrolls the rest under the selection
+    readonly property int launcherRows: 8
+    property int launcherTop: 0
+    onIndexChanged: {
+        if (index < launcherTop) launcherTop = index;
+        else if (index >= launcherTop + launcherRows) launcherTop = index - launcherRows + 1;
+    }
+    onItemsChanged: launcherTop = Math.max(0, Math.min(launcherTop, index))
     TextMetrics { id: mSong; font.family: root.sans; font.pixelSize: 13; text: root.song }
     TextMetrics { id: mExtra; font.family: root.sans; font.pixelSize: 13; font.weight: Font.Medium; text: root.extra }
     TextMetrics { id: mClock; font.family: root.sans; font.pixelSize: 13; font.weight: Font.Medium; text: root.clock }
@@ -215,7 +223,7 @@ Item {
         Column {
             topPadding: 2
             Loader { sourceComponent: searchRow }
-            Loader { width: parent.width; sourceComponent: rowList; onLoaded: { item.rows = Qt.binding(() => root.items.slice(0, 5)); item.sel = Qt.binding(() => root.index) } }
+            Loader { width: parent.width; sourceComponent: rowList; onLoaded: { item.rows = Qt.binding(() => root.items.slice(root.launcherTop, root.launcherTop + root.launcherRows)); item.sel = Qt.binding(() => root.index - root.launcherTop) } }
             Item { width: 1; height: 8 }
             Rectangle {
                 visible: !!root.calc; x: 20; width: parent.width - 40; height: 40; radius: 16; color: Qt.rgba(1, 1, 1, 0.04)

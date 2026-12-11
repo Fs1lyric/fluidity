@@ -67,6 +67,13 @@ scenario("idle-long", "IslandView", dict(view="idle", song="wtf is a \"Quant\"..
          clock="Wed 18 · 10:50 PM", extra="skin care, journal, phone away · 10m left", maxW=760))
 scenario("idle-next", "IslandView", dict(view="idle", clock="Wed 18 · 17:48", extra="math · linear algebra in 12m"))
 scenario("launcher", "IslandView", dict(view="launcher", query="ca", items=APPS, index=0, calc=dict(expr="12 * 48 + 7", result="583"), keyHint=HINT))
+MENU = [dict(icon="\uf030", title="Capture", desc="screenshot, record, text from screen, colour"),
+        dict(icon="\uf205", title="Toggle", desc="night light, stay awake, do not disturb, gaps, mac mode"),
+        dict(icon="\uf009", title="Layouts", desc="study, code, web, chill"), dict(icon="\uf2db", title="Hardware", desc="displays, sound, power"),
+        dict(icon="\uf1fc", title="Themes", desc="pick a look"), dict(icon="\uf03e", title="Wallpaper", desc="pick a wallpaper"),
+        dict(icon="\uf1eb", title="Wi-Fi", desc="networks"), dict(icon="\uf293", title="Bluetooth", desc="devices"),
+        dict(icon="\uf0ea", title="Clipboard", desc="history"), dict(icon="\uf118", title="Emoji", desc="pick one")]
+scenario("launcher-menu", "IslandView", dict(view="launcher", placeholder="open anything", query="", items=MENU + APPS, index=9, keyHint=HINT))
 EMO = [dict(e=e, name=n) for e, n in zip("😭🔥💀🙏✨👀♟🎨📚😤🥹😂🫠💅🤌🫡😮🤝💯🌙🍵🎧🧠⚡🌊🍃🫧💚🩷🤍",
        ["loudly crying face", "fire", "skull", "folded hands", "sparkles", "eyes", "chess pawn", "artist palette", "books", "huffing"] + ["x"] * 20)]
 scenario("emoji", "IslandView", dict(view="emoji", placeholder="search emoji", items=EMO, index=0, cats=["recent", "smileys", "people", "nature", "food", "objects"], cat=0))
