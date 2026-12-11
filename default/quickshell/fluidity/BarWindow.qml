@@ -78,20 +78,22 @@ PanelWindow {
 
     IslandView {
         id: island
-        // centred in the free space between the app row and the right pill, so the song, the Calendio line and the clock fit
+        // centred on the screen; pushed aside only if it would run into the app row or the right pill
         readonly property real gapL: bar.appsItem.visible ? bar.appsItem.x + bar.appsItem.width + 12 : 0
         readonly property real gapR: bar.rightItem.x - 12
-        x: Math.max(gapL, Math.min(gapR - width, (gapL + gapR - width) / 2)); y: 14
+        x: Math.max(gapL, Math.min(gapR - width, (w.width - width) / 2)); y: 14
         Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         pal: Theme.pal
         visible: Island.barShown
-        opacity: Island.overlayShown && Island.screen === w.screen ? 0 : 1
+        // the popups grow out of it, so it steps aside for them; the launcher opens in the middle, so it stays
+        opacity: Island.overlayShown && Island.screen === w.screen && Island.target !== "launcher" ? 0 : 1
         view: Island.barView
         song: Island.song
         playing: Island.player?.isPlaying ?? false
         clock: Status.clock
         extra: Status.focusText || Status.nextText
-        maxW: Math.max(240, gapR - gapL)
+        // room to stay centred: twice the nearer side's room, so the song gives way before it shifts
+        maxW: Math.max(240, 2 * Math.min(w.width / 2 - gapL, gapR - w.width / 2))
         title: Island.passiveTitle; body: Island.passiveBody; icon: Island.passiveIcon; value: Island.passiveValue; keyHint: Island.passiveKeys
         MouseArea { anchors.fill: parent; onClicked: Island.toggle(Island.barView === "idle" ? "calendar" : "notifications", "") }
     }
