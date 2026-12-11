@@ -93,6 +93,8 @@ its own look:
 - **The island.** The bar is three floating pills. The centre one shows the song + waveform and the time, and
   *every* popup (launcher, emoji, clipboard, cheat sheet, leader, power, wallpaper, Alt+Tab, notifications,
   volume OSD) is that pill growing into the popup with a spring (slight overshoot, ~0.45 s), then shrinking back.
+  **Except the launcher (2026-12-11, your call):** it opens as its own panel in the middle of the screen, with a
+  menu of everything useful then every app, and the clock pill stays centred in the bar while it is open.
 - **Selection** is a lime to mint gradient pill that slides between rows; never a jump.
 - **Round, glassy:** windows have 22 px corners, dark glass and blur; the focused window gets a slowly rotating
   lime/mint/blue/pink gradient border.
